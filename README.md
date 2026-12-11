@@ -46,6 +46,10 @@ Cada proyecto de Vercel está conectado al repositorio con **su propia rama como
 
 > **Para revisar:** abrir https://servpub-frontend.vercel.app e iniciar sesión con **cualquier cuenta de Google** (la app de Google está publicada en producción). No hay roles: toda cuenta con sesión válida ve y gestiona todo.
 
+## Video de demostración
+
+[`docs/video_demostracion.mp4`](docs/video_demostracion.mp4) (5 min, grabado el 11/12/2026). Recorre el sistema funcionando: inicio de sesión con Google, registro de clientes, consumos con el dato del clima traído de Open-Meteo (y el error al repetir un periodo), generación y pago de facturas, y el reporte PDF de PQRS con los borradores de respuesta sugeridos por IA. Para verlo, abrir el enlace; si GitHub no lo reproduce en la página, usar el botón de descarga (*Download raw file*).
+
 ## Decisión: cuentas y clientes
 
 Las **cuentas** (personas que inician sesión con Google, esquema `authentication`) son distintas de los **clientes** de la empresa (esquema `servicios_publicos`). Se decidió que **una cuenta (funcionario) gestiona varios clientes**: cada cliente guarda en `cuenta_id` la cuenta que lo registró (dato tomado del JWT, solo como auditoría y sin llave foránea, porque pertenece a otro microservicio). Como no hay roles, toda cuenta con sesión válida ve y gestiona todos los clientes.
