@@ -152,8 +152,15 @@ Scripts en [`parametrization/`](parametrization):
 
 - `01_authentication.sql`: esquema `authentication` (cuenta, oauth_estado, codigo_sesion).
 - `02_servicios_publicos.sql`: esquema `servicios_publicos` (cliente, servicio_contratado, consumo, factura, pqrs) con **datos de ejemplo ficticios**.
+- `03_rol_aplicacion.sql`: crea el rol **`servpub_app`** (mínimo privilegio: solo lee y escribe datos de los dos esquemas, no puede crear ni borrar tablas) con una contraseña aleatoria generada por PostgreSQL, y las políticas RLS que le permiten trabajar con las filas. La contraseña nunca va al repositorio: solo a `DATABASE_URL` en el panel de Vercel.
 
-Se ejecutan en Supabase → SQL Editor (o con cualquier cliente PostgreSQL). Las tablas **no** están en `public`, se revocan permisos a los roles `anon` y `authenticated` y todas tienen **Row Level Security** activado (sin políticas: por la Data API no se ve ninguna fila; el microservicio entra con el dueño de las tablas). Conexión por el **pooler** con SSL: en Vercel se usa el modo **transaction (puerto 6543)** con `prepare: false` (variable `DB_PREPARE=false`), como pide la sección 9.3. Usuario `postgres.<ref-del-proyecto>`. Supabase se usa solo como base de datos (sin Supabase Auth).
+Se ejecutan en Supabase → SQL Editor (o con cualquier cliente PostgreSQL). Las tablas **no** están en `public`, se revocan permisos a los roles `anon` y `authenticated` y todas tienen **Row Level Security** activado (por la Data API los roles `anon`/`authenticated` no ven ninguna fila; solo el rol de la aplicación tiene política). Conexión por el **pooler** con SSL: en Vercel se usa el modo **transaction (puerto 6543)** con `prepare: false` (variable `DB_PREPARE=false`), como pide la sección 9.3. Usuario `servpub_app.<ref-del-proyecto>` (el rol propio de la aplicación; el pooler acepta cualquier rol con el formato `rol.ref`), host `aws-1-ca-central-1.pooler.supabase.com`:
+
+```
+DATABASE_URL=postgresql://servpub_app.<ref>:<contraseña>@aws-1-ca-central-1.pooler.supabase.com:6543/postgres
+```
+
+Supabase se usa solo como base de datos (sin Supabase Auth).
 
 ## Variables de entorno
 
