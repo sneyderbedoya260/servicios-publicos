@@ -174,6 +174,11 @@ class GeneradorReporte {
     const etiqueta = generadoPorIa
       ? 'SUGERIDO POR IA (Google Gemini) - Borrador que debe revisar un funcionario antes de enviarse al cliente.'
       : 'TEXTO DE IA NO DISPONIBLE - Mensaje automático del sistema.';
+    // La etiqueta y el comienzo del texto van juntos: la etiqueta nunca queda sola al final de una página.
+    const ancho = ANCHO_UTIL - 10;
+    const altoEtiqueta = this.doc.font('Helvetica-Bold').fontSize(8).heightOfString(etiqueta, { width: ancho });
+    const altoTexto = this.doc.font('Helvetica-Oblique').fontSize(10).heightOfString(limpiarTexto(texto), { width: ancho });
+    this.asegurarEspacio(altoEtiqueta + Math.min(altoTexto, 80));
     this.parrafo(etiqueta, { fuente: 'Helvetica-Bold', tamano: 8, color: '#8a4b00', sangria: 10 });
     this.parrafo(texto, { fuente: 'Helvetica-Oblique', tamano: 10, color: '#222222', sangria: 10 });
     this.doc.moveDown(0.4);
