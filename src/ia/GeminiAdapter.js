@@ -14,7 +14,10 @@ async function llamarGemini(prompt, { json = false } = {}) {
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.4,
-        maxOutputTokens: 2048,
+        // Los modelos Gemini 3 "piensan" antes de responder y esos tokens también cuentan
+        // en el límite: se deja margen y se pide razonamiento bajo para que no corte el texto.
+        maxOutputTokens: 8192,
+        ...(env.ia.modelo.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: 'low' } } : {}),
         ...(json ? { responseMimeType: 'application/json' } : {}),
       },
     }),
