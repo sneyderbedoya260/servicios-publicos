@@ -225,7 +225,7 @@ Llenar cada `.env` (mismo `JWT_SECRET` en los tres servicios).
 
 ## Pruebas con Postman
 
-Colección: [`postman/servicios-publicos.postman_collection.json`](postman/servicios-publicos.postman_collection.json), apunta a las direcciones desplegadas e incluye casos correctos y de error (400, 401, 404, 409). Para obtener el token: iniciar sesión en el frontend (o abrir `https://servpub-autenticacion.vercel.app/api/auth/google`), copiar el código de un solo uso en la variable `codigo` y ejecutar **"Canjear código por JWT"**.
+Colección: [`postman/servicios-publicos.postman_collection.json`](postman/servicios-publicos.postman_collection.json), apunta a las direcciones desplegadas e incluye casos correctos y de error (400, 401, 404, 409). Para obtener el token: iniciar sesión con Google en https://servpub-frontend.vercel.app, abrir las herramientas del navegador (F12) → *Application/Aplicación* → *Local Storage* → `https://servpub-frontend.vercel.app`, copiar el valor de la clave `token` y pegarlo en la variable `token` de la colección. La petición **"Canjear código por JWT"** necesita un código de un solo uso recién emitido que no haya canjeado el frontend (con `APP_REDIRECT_URL` apuntando a `/api/auth/oauth/resultado`, ver arriba); sin él responde 401, que es el comportamiento esperado para un código inválido o ya usado.
 
 ## Evidencias y PDF de ejemplo
 
