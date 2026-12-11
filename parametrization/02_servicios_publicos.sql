@@ -83,6 +83,13 @@ create table if not exists servicios_publicos.pqrs (
 revoke all on schema servicios_publicos from anon, authenticated;
 revoke all on all tables in schema servicios_publicos from anon, authenticated;
 
+-- Row Level Security activado (sin políticas: anon/authenticated no ven filas).
+alter table servicios_publicos.cliente enable row level security;
+alter table servicios_publicos.servicio_contratado enable row level security;
+alter table servicios_publicos.consumo enable row level security;
+alter table servicios_publicos.factura enable row level security;
+alter table servicios_publicos.pqrs enable row level security;
+
 -- =====================================================================
 -- Datos de ejemplo FICTICIOS
 -- =====================================================================

@@ -37,6 +37,12 @@ create table if not exists authentication.codigo_sesion (
 revoke all on schema authentication from anon, authenticated;
 revoke all on all tables in schema authentication from anon, authenticated;
 
+-- Row Level Security activado: sin políticas, los roles anon/authenticated no ven filas.
+-- El microservicio entra con el dueño de las tablas (postgres), que no se ve afectado.
+alter table authentication.cuenta enable row level security;
+alter table authentication.oauth_estado enable row level security;
+alter table authentication.codigo_sesion enable row level security;
+
 -- Datos de ejemplo ficticios
 insert into authentication.cuenta (correo, nombre)
 values ('funcionario.demo@example.com', 'Funcionario de Prueba')
