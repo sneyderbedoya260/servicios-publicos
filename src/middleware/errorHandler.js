@@ -14,6 +14,14 @@ function manejadorErrores(err, req, res, next) {
     return res.status(400).json({ error: 'El cuerpo de la petición no es un JSON válido' });
   }
 
+  // Cuerpo demasiado grande u otro problema al leer el cuerpo de la petición
+  if (err.type === 'entity.too.large') {
+    return res.status(400).json({ error: 'Los datos enviados son demasiado grandes' });
+  }
+  if (err.type && err.status >= 400 && err.status < 500) {
+    return res.status(400).json({ error: 'No se pudo leer el cuerpo de la petición' });
+  }
+
   // Errores conocidos de PostgreSQL (el detalle queda en el registro del servidor)
   switch (err.code) {
     case '23505':
