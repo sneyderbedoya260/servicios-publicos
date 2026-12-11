@@ -69,7 +69,7 @@ Para probar sin el frontend: poner `APP_REDIRECT_URL=<auth>/api/auth/oauth/resul
 
 ## API de IA generativa: Google Gemini
 
-- **Modelo:** `gemini-3.5-flash` (capa gratuita de Google AI Studio; configurable con `IA_MODELO`). Llave solo en la variable `IA_API_KEY`.
+- **Modelo:** `gemini-3.5-flash-lite` (capa gratuita de Google AI Studio; configurable con `IA_MODELO`). Llave solo en la variable `IA_API_KEY`.
 - **Historial de consumos (PDF 2):** se envían los consumos reales del cliente por servicio y periodo con su temperatura y lluvia. El prompt pide un párrafo "Tendencia:" (máx. 90 palabras, relacionando consumo y clima, sin inventar cifras) y otro "Recomendación de ahorro:" (máx. 50 palabras).
 - **PQRS (PDF 3):** se envían las PQRS **abiertas** (cliente, tipo, asunto, descripción) en una sola llamada y se pide un JSON `[{"id", "borrador"}]` con un borrador formal y empático de máx. 80 palabras por PQRS, sin prometer compensaciones ni fechas.
 - **Uso del texto:** se imprime en el PDF con la etiqueta **"SUGERIDO POR IA (Google Gemini) – Borrador que debe revisar un funcionario antes de enviarse al cliente"**. El borrador **no** cambia la PQRS a respondida: eso solo pasa con `PUT /api/pqrs/:id/responder`.
