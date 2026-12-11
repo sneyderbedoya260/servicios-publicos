@@ -21,7 +21,7 @@ async function obtener(req, res, next) {
 
 async function crear(req, res, next) {
   try {
-    res.status(201).json(await servicio.crear(req.body));
+    res.status(201).json(await servicio.crear(req.body, req.usuario));
   } catch (err) {
     next(err);
   }
@@ -37,7 +37,7 @@ async function actualizar(req, res, next) {
 
 async function responder(req, res, next) {
   try {
-    res.json(await servicio.responder(req.params.id, req.body));
+    res.json(await servicio.responder(req.params.id, req.body, req.usuario));
   } catch (err) {
     next(err);
   }

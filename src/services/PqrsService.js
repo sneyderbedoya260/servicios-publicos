@@ -3,6 +3,7 @@ const Pqrs = require('../models/Pqrs');
 const PqrsRepository = require('../repositories/PqrsRepository');
 const ClienteRepository = require('../repositories/ClienteRepository');
 const validar = require('../utils/validaciones');
+const eventos = require('../eventos'); // patrón Observador (sujeto)
 const { ErrorNoEncontrado, ErrorValidacion, ErrorConflicto } = require('../utils/errores');
 
 class PqrsService {
@@ -26,10 +27,12 @@ class PqrsService {
   }
 
   // Siempre nace "abierta": el estado del cuerpo se ignora.
-  async crear(cuerpo = {}) {
+  async crear(cuerpo = {}, usuario = null) {
     const pqrs = new Pqrs({ clienteId: cuerpo.clienteId, tipo: cuerpo.tipo, asunto: cuerpo.asunto, descripcion: cuerpo.descripcion });
     await this.#validarCliente(pqrs.clienteId);
-    return this.#pqrs.crear(pqrs);
+    const creada = await this.#pqrs.crear(pqrs);
+    await eventos.notificar('pqrs.registrada', { cuenta: usuario?.correo, pqrs: creada });
+    return creada;
   }
 
   async actualizar(id, cuerpo = {}) {
@@ -48,11 +51,12 @@ class PqrsService {
   }
 
   // Pasa a "respondida" solo al registrar una respuesta.
-  async responder(id, cuerpo = {}) {
+  async responder(id, cuerpo = {}, usuario = null) {
     const pqrs = await this.obtener(id);
     pqrs.responder(cuerpo.respuesta);
     const guardada = await this.#pqrs.guardarRespuesta(pqrs);
     if (!guardada) throw new ErrorConflicto('La PQRS ya fue respondida');
+    await eventos.notificar('pqrs.respondida', { cuenta: usuario?.correo, pqrs: guardada });
     return guardada;
   }
 

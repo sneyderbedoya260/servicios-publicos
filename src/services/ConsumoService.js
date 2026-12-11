@@ -6,6 +6,7 @@ const FacturaRepository = require('../repositories/FacturaRepository');
 const ClienteService = require('./ClienteService');
 const ClimaAdapter = require('../externos/ClimaAdapter');
 const { CalculadoraTarifa } = require('../tarifas/estrategiasTarifa');
+const eventos = require('../eventos'); // patrón Observador (sujeto)
 const validar = require('../utils/validaciones');
 const { ErrorNoEncontrado, ErrorConflicto, ErrorValidacion } = require('../utils/errores');
 
@@ -27,6 +28,18 @@ class ConsumoService {
     return consumo;
   }
 
+  // Consumo del periodo inmediatamente anterior (para que los observadores comparen).
+  // Si la consulta falla, se sigue sin él: el consumo ya quedó guardado.
+  async #consumoAnterior(servicioId, periodo) {
+    try {
+      const lista = await this.#consumos.listarPorServicio(servicioId); // ordenada del más nuevo al más viejo
+      return lista.find((c) => c.periodo < periodo) || null;
+    } catch (err) {
+      console.error(`[consumos] No se pudo consultar el consumo anterior: ${err.message}`);
+      return null;
+    }
+  }
+
   // Consulta la API externa. Si falla, el consumo se registra igual con el clima en null.
   async #agregarClima(consumo, ciudad) {
     try {
@@ -40,7 +53,7 @@ class ConsumoService {
     }
   }
 
-  async crear(cuerpo = {}) {
+  async crear(cuerpo = {}, usuario = null) {
     const consumo = new Consumo({
       servicioId: cuerpo.servicioId,
       periodo: cuerpo.periodo,
@@ -61,6 +74,8 @@ class ConsumoService {
     }
     const aviso = await this.#agregarClima(consumo, cliente.ciudad);
     const guardado = await this.#consumos.crear(consumo);
+    const anterior = await this.#consumoAnterior(servicio.id, guardado.periodo);
+    await eventos.notificar('consumo.registrado', { cuenta: usuario?.correo, consumo: guardado, anterior, servicio, cliente });
     return { ...guardado.toJSON(), unidad: servicio.unidad, ciudad: cliente.ciudad, aviso };
   }
 
@@ -121,7 +136,7 @@ class ConsumoService {
   }
 
   // El valor se calcula aquí con la estrategia de tarifa; nunca se toma del cuerpo.
-  async crearFactura(cuerpo = {}) {
+  async crearFactura(cuerpo = {}, usuario = null) {
     const consumoId = validar.idPositivo(cuerpo.consumoId, 'consumoId');
     const consumo = await this.#consumos.buscarPorId(consumoId);
     if (!consumo) throw new ErrorValidacion('consumoId', 'El consumo indicado no existe');
@@ -132,15 +147,18 @@ class ConsumoService {
     await this.#clientes.obtenerActivo(servicio.clienteId);
     const calculo = this.#calculadora.calcular(servicio.tipo, consumo.cantidad);
     const factura = new Factura({ consumo, servicio, calculo });
-    return this.#facturas.crear(factura);
+    const creada = await this.#facturas.crear(factura);
+    await eventos.notificar('factura.generada', { cuenta: usuario?.correo, factura: creada });
+    return creada;
   }
 
-  async pagarFactura(id) {
+  async pagarFactura(id, usuario = null) {
     const factura = await this.#facturas.buscarPorId(validar.idPositivo(id, 'id'));
     if (!factura) throw new ErrorNoEncontrado('La factura no existe');
     factura.marcarPagada(); // 409 si ya estaba pagada
     const guardada = await this.#facturas.guardarPago(factura);
     if (!guardada) throw new ErrorConflicto('La factura ya está pagada');
+    await eventos.notificar('factura.pagada', { cuenta: usuario?.correo, factura: guardada });
     return guardada;
   }
 }

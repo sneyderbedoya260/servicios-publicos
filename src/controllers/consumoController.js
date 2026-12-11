@@ -13,7 +13,7 @@ async function listarPorServicio(req, res, next) {
 
 async function crear(req, res, next) {
   try {
-    res.status(201).json(await servicio.crear(req.body));
+    res.status(201).json(await servicio.crear(req.body, req.usuario));
   } catch (err) {
     next(err);
   }
@@ -56,7 +56,7 @@ async function obtenerFactura(req, res, next) {
 
 async function crearFactura(req, res, next) {
   try {
-    res.status(201).json(await servicio.crearFactura(req.body));
+    res.status(201).json(await servicio.crearFactura(req.body, req.usuario));
   } catch (err) {
     next(err);
   }
@@ -64,7 +64,7 @@ async function crearFactura(req, res, next) {
 
 async function pagarFactura(req, res, next) {
   try {
-    res.json(await servicio.pagarFactura(req.params.id));
+    res.json(await servicio.pagarFactura(req.params.id, req.usuario));
   } catch (err) {
     next(err);
   }
