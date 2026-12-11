@@ -153,7 +153,7 @@ Scripts en [`parametrization/`](parametrization):
 - `01_authentication.sql`: esquema `authentication` (cuenta, oauth_estado, codigo_sesion).
 - `02_servicios_publicos.sql`: esquema `servicios_publicos` (cliente, servicio_contratado, consumo, factura, pqrs) con **datos de ejemplo ficticios**.
 
-Se ejecutan en Supabase → SQL Editor (o con cualquier cliente PostgreSQL). Las tablas **no** están en `public` y se revocan permisos a los roles `anon` y `authenticated`. Conexión por el **pooler** con SSL: en Vercel se usa el modo **transaction (puerto 6543)** con `prepare: false` (variable `DB_PREPARE=false`), como pide la sección 9.3. Usuario `postgres.<ref-del-proyecto>`. Supabase se usa solo como base de datos (sin Supabase Auth).
+Se ejecutan en Supabase → SQL Editor (o con cualquier cliente PostgreSQL). Las tablas **no** están en `public`, se revocan permisos a los roles `anon` y `authenticated` y todas tienen **Row Level Security** activado (sin políticas: por la Data API no se ve ninguna fila; el microservicio entra con el dueño de las tablas). Conexión por el **pooler** con SSL: en Vercel se usa el modo **transaction (puerto 6543)** con `prepare: false` (variable `DB_PREPARE=false`), como pide la sección 9.3. Usuario `postgres.<ref-del-proyecto>`. Supabase se usa solo como base de datos (sin Supabase Auth).
 
 ## Variables de entorno
 
@@ -179,6 +179,7 @@ Cada rama trae su `.env.example` sin valores secretos. Los valores reales están
 1. Google Cloud Console → proyecto **Servicios Publicos OAuth** → Google Auth Platform → *Información de la marca* (nombre de la app y correo de asistencia) → *Público*: **Externo**.
 2. *Clientes* → **Crear cliente** → tipo **Aplicación web** → URI de redireccionamiento autorizados: `https://servpub-autenticacion.vercel.app/api/auth/google/callback` y `http://localhost:3001/api/auth/google/callback`.
 3. Copiar el ID de cliente y el secreto en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` (solo en el panel de Vercel / `.env`).
+5. *Público* → **Usuarios de prueba**: mientras la app está en modo "Prueba", solo las cuentas agregadas allí pueden iniciar sesión (se agregó la cuenta del aprendiz y se debe agregar la cuenta de prueba del instructor).
 4. Alcances: `openid email profile`.
 
 ## Instalación local
