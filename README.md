@@ -67,7 +67,7 @@ Para probar sin el frontend: poner `APP_REDIRECT_URL=<auth>/api/auth/oauth/resul
 - **Cuándo se llama:** al registrar un consumo (`POST /api/consumos`).
 - **Qué dato guarda:** la **temperatura promedio (°C)** y la **precipitación total (mm)** de la ciudad del cliente durante el periodo del consumo (del día 1 al fin de mes, o hasta hoy).
 - **Dónde se usa en el negocio:** se muestra al registrar el consumo, va en la tabla del historial de consumos (PDF 2), en la factura (PDF 1) y es la base del análisis de la IA, que explica las variaciones de consumo según el calor y la lluvia.
-- **Tolerancia a fallas:** si Open-Meteo no responde o falla, el consumo **se registra igual** con el clima en `null`, se registra el error en el servidor y la respuesta trae un `aviso`. La llamada tiene tiempo límite (4 s), un reintento (Decorator) y un **Circuit Breaker** que, tras 3 fallas seguidas, deja de llamar durante 60 s para no demorar los registros.
+- **Tolerancia a fallas:** si Open-Meteo no responde o falla, el consumo **se registra igual** con el clima en `null`, se registra el error en el servidor y la respuesta trae un `aviso`. La llamada tiene tiempo límite (4 s), un reintento (patrón Decorador) y un **Circuit Breaker** que, tras 3 fallas seguidas, deja de llamar durante 60 s para no demorar los registros.
 
 ## API de IA generativa: Google Gemini
 
@@ -111,7 +111,7 @@ PUT  /api/pqrs/1/responder  { "respuesta": "..." }
 
 Reglas de negocio: borrado lógico de clientes (`estado = 0`, los listados muestran solo activos); tipos `Acueducto`, `Energía` o `Gas`; un cliente no puede tener dos servicios **activos** del mismo tipo (409); el valor de la factura se calcula en el servidor con la tarifa del tipo de servicio (cualquier `valorTotal` enviado se ignora); una PQRS nace `abierta` y pasa a `respondida` solo al registrar la respuesta (409 si ya estaba respondida); no se puede eliminar un servicio con consumos o facturas (409) ni modificar/eliminar un consumo ya facturado (409).
 
-Tarifas (patrón Strategy): Acueducto: cargo fijo $12.500 + $4.200/m³ (desde 22 m³ el m³ sube 30 %). Energía: $850/kWh (desde 173 kWh sube 20 %). Gas: cargo fijo $4.000 + $3.100/m³.
+Tarifas (patrón Estrategia): Acueducto: cargo fijo $12.500 + $4.200/m³ (desde 22 m³ el m³ sube 30 %). Energía: $850/kWh (desde 173 kWh sube 20 %). Gas: cargo fijo $4.000 + $3.100/m³.
 
 En el frontend, consumos y facturas no se editan desde la pantalla (solo se registran, se eliminan o se pagan) para que nadie cambie una lectura ya facturada; el `PUT /api/consumos/:id` sí existe en la API.
 
@@ -128,17 +128,16 @@ Los tres llevan título, fecha y hora de generación, correo de la cuenta que lo
 
 ## Patrones de diseño
 
+Se eligieron los **cuatro patrones del material de clase**: *"4 patrones de diseño que deberías saber para desarrollo web: Observador, Singleton, Estrategia y Decorador"* (freeCodeCamp en español). Los cuatro están implementados en el proyecto, sin librerías, y se usan en el funcionamiento real.
+
 | Patrón | Servicio y archivo | Problema que resuelve | Justificación |
 |---|---|---|---|
-| **Singleton** | srv-autenticacion y srv-servicios: `src/config/db.js` (`BaseDeDatos.obtenerInstancia()`); srv-servicios: `src/externos/ClimaAdapter.js` | Abrir muchas conexiones a Supabase (el plan gratuito tiene pocas) y perder el estado del Circuit Breaker | Una sola instancia del pool `postgres` por proceso y un solo adaptador de clima que recuerda las fallas |
-| **Repository** | srv-autenticacion: `src/repositories/*`; srv-servicios: `src/repositories/*` (base `RepositorioBase.js`) | SQL mezclado con la lógica de negocio | Cada entidad aísla su SQL parametrizado detrás de una clase con la misma base; los services y controladores no tienen SQL |
-| **Adapter** | srv-autenticacion: `src/adapters/GoogleOAuthAdapter.js`; srv-servicios: `src/externos/ClimaAdapter.js`; srv-reportes: `src/ia/GeminiAdapter.js` | Las respuestas de Google, Open-Meteo y Gemini tienen formatos propios | Se convierten al formato del dominio (`{correo, nombre}`, `{temperaturaPromedio, precipitacionTotal}`, texto plano); si cambia la API solo cambia el adaptador |
-| **Strategy** | srv-servicios: `src/tarifas/estrategiasTarifa.js` | Cada tipo de servicio liquida distinto (cargo fijo, básico, recargos) | `CalculadoraTarifa` elige la estrategia por tipo; agregar un servicio nuevo no obliga a tocar el cálculo existente |
-| **Decorator** | srv-servicios: `src/externos/decoradores.js`; srv-reportes: `src/ia/decoradores.js` | Agregar reintentos y registro de tiempos a las llamadas externas sin ensuciar su código | `conReintentos()` y `conRegistroDeTiempo()` envuelven la función que llama a Open-Meteo y a Gemini |
-| **Circuit Breaker** | srv-servicios: `src/externos/CircuitBreaker.js` (usado por `ClimaAdapter`) | Si Open-Meteo está caído, cada registro de consumo esperaría el tiempo límite | Tras 3 fallas seguidas se abre el circuito 60 s y se responde al instante (el consumo se guarda con clima `null`) |
-| **Factory Method** | srv-reportes: `src/reportes/FabricaReportes.js` | Crear el generador de PDF correcto según el tipo pedido | `FabricaReportes.crear('factura' \| 'consumos' \| 'pqrs')`; la fachada no conoce las clases concretas |
-| **Facade** | srv-reportes: `src/services/ReportesFacade.js` | Generar un reporte implica pedir datos por HTTPS, llamar a la IA y dibujar el PDF | `generarReporteFactura()`, `generarReporteConsumos()` y `generarReportePqrs()` esconden todo ese proceso al controlador |
-| *Template Method* (extra) | srv-reportes: `src/reportes/GeneradorReporte.js` | Repetir encabezado, tablas y paginación en cada reporte | La clase base dibuja lo común y cada reporte solo implementa `dibujarContenido()` |
+| **Singleton** | srv-autenticacion y srv-servicios: `src/config/db.js` (`BaseDeDatos.obtenerInstancia()`); srv-servicios: `src/eventos/EventosNegocio.js` (`EventosNegocio.obtenerInstancia()`) | Abrir muchas conexiones a Supabase (el plan gratuito tiene pocas), o tener varias listas de observadores distintas | Una sola instancia del pool `postgres` por proceso, que comparten todos los repositorios, y un solo sujeto de eventos al que avisan todos los services |
+| **Estrategia (Strategy)** | srv-servicios: `src/tarifas/estrategiasTarifa.js` | Cada tipo de servicio se cobra distinto (cargo fijo, consumo básico, recargo). Con `if/else` el cálculo crecería con cada servicio nuevo | `CalculadoraTarifa` elige en tiempo de ejecución la estrategia según el tipo (`TarifaAcueducto`, `TarifaEnergia`, `TarifaGas`). Agregar un servicio es agregar una clase sin tocar el cálculo existente, y el valor siempre se calcula en el servidor |
+| **Observador (Observer)** | srv-servicios: `src/eventos/EventosNegocio.js` (sujeto), `src/eventos/observadores.js` (observadores) y `src/eventos/index.js` (suscripción) | Varias reacciones ante un mismo hecho del negocio (auditoría, alertas) sin llenar los services de código ajeno | Relación uno a muchos. Al registrar un consumo, generar o pagar una factura y registrar o responder una PQRS, el service llama a `eventos.notificar(...)` y el sujeto ejecuta `actualizar()` en cada observador suscrito: `RegistroAuditoria` deja constancia de qué pasó y qué cuenta lo hizo, y `AlertaConsumoAlto` avisa si el consumo subió 30 % o más frente al periodo anterior. Para agregar otra reacción (por ejemplo, enviar un correo) basta con suscribir otro observador. Un observador que falle no detiene la operación |
+| **Decorador (Decorator)** | srv-servicios: `src/externos/decoradores.js`; srv-reportes: `src/ia/decoradores.js` | Agregar reintentos y registro de tiempos a las llamadas a Open-Meteo y a Gemini sin cambiar su código | `conReintentos()` y `conRegistroDeTiempo()` envuelven la función original y le agregan comportamiento; la función base no cambia |
+
+**Otras piezas de apoyo del código** (no se presentan como patrones de la evaluación): adaptadores que convierten las respuestas de Google, Open-Meteo y Gemini al formato del proyecto (`*Adapter.js`); un "cortacircuitos" que deja de llamar a Open-Meteo durante 60 s después de 3 fallas seguidas (`CircuitBreaker.js`); una clase que arma cada PDF de principio a fin (`ReportesFacade.js`) con su generador según el tipo (`FabricaReportes.js`); y repositorios que guardan todo el SQL de cada tabla (`src/repositories/`).
 
 ## Validación, encapsulamiento y errores
 
