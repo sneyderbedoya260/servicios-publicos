@@ -18,7 +18,7 @@ module.exports = {
   // API de IA generativa (Google Gemini). La llave solo vive en variables de entorno.
   ia: {
     url: (leer('IA_API_URL', 'https://generativelanguage.googleapis.com/v1beta') || '').replace(/\/+$/, ''),
-    modelo: leer('IA_MODELO', 'gemini-2.5-flash'),
+    modelo: leer('IA_MODELO', 'gemini-3.5-flash'),
     llave: leer('IA_API_KEY'),
     timeoutMs: Number(leer('IA_TIMEOUT_MS', 25000)),
   },
