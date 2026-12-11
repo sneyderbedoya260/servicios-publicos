@@ -23,8 +23,10 @@ function conReintentos(funcion, { intentos = 2, esperaMs = 300 } = {}) {
         return await funcion(...args);
       } catch (err) {
         ultimoError = err;
-        // No se reintenta si el error es de datos (por ejemplo, ciudad no encontrada).
-        if (err.noReintentar || intento === intentos) break;
+        // No se reintenta si el error es de datos (por ejemplo, ciudad no encontrada)
+        // ni si se agotó el tiempo de espera: reintentar solo duplicaría la demora.
+        const tiempoAgotado = err.name === 'TimeoutError' || err.name === 'AbortError';
+        if (err.noReintentar || tiempoAgotado || intento === intentos) break;
         await new Promise((resolver) => setTimeout(resolver, esperaMs));
       }
     }
