@@ -226,8 +226,22 @@ Colección: [`postman/servicios-publicos.postman_collection.json`](postman/servi
 
 ## Evidencias y PDF de ejemplo
 
-- Capturas en [`docs/evidencias/`](docs/evidencias).
-- PDF generados por el sistema desplegado: [`docs/reporte_factura_ejemplo.pdf`](docs/reporte_factura_ejemplo.pdf), [`docs/reporte_consumos_ejemplo.pdf`](docs/reporte_consumos_ejemplo.pdf), [`docs/reporte_pqrs_ejemplo.pdf`](docs/reporte_pqrs_ejemplo.pdf).
+Todas tomadas sobre el sistema **desplegado** (10/12/2026), con la cuenta de Google del aprendiz:
+
+| Captura | Qué muestra |
+|---|---|
+| [01](docs/evidencias/01_despliegue_vercel_autenticacion.jpg) · [02](docs/evidencias/02_despliegue_vercel_servicios.jpg) · [03](docs/evidencias/03_despliegue_vercel_reportes.jpg) · [04](docs/evidencias/04_despliegue_vercel_frontend.jpg) | Despliegue de cada componente en Vercel (estado *Ready*, dominio y rama de origen) |
+| [05a](docs/evidencias/05a_login_pantalla_inicio.jpg) · [05b](docs/evidencias/05b_login_google_elegir_cuenta.jpg) · [05c](docs/evidencias/05c_login_google_consentimiento.jpg) · [05d](docs/evidencias/05d_login_exitoso_sesion_iniciada.jpg) | Inicio de sesión con Google (OAuth 2.0): pantalla de inicio, elección de cuenta, consentimiento (`openid email profile`) y sesión iniciada |
+| [06](docs/evidencias/06_cliente_error_validacion_400.png) · [07](docs/evidencias/07_cliente_creado.png) | Clientes: error 400 mostrado de forma legible (indica el campo) y cliente creado |
+| [08](docs/evidencias/08_servicios_contratados_409_duplicado.png) | Servicios contratados: creación y error 409 por servicio activo duplicado |
+| [09](docs/evidencias/09_consumo_con_dato_open_meteo.png) | Consumo registrado con el **dato traído por la API externa** (Open-Meteo: temperatura y lluvia) |
+| [10](docs/evidencias/10_facturas_generada_y_pagada.png) | Facturas: valor calculado en el servidor y factura marcada como pagada |
+| [11](docs/evidencias/11_pqrs_registrada_y_respondida.png) | PQRS: registro (abierta) y respuesta (respondida) |
+| [12](docs/evidencias/12_reporte_factura_descargado.png) · [13](docs/evidencias/13_reporte_consumos_descargado.png) · [14](docs/evidencias/14_reporte_pqrs_descargado.png) | Descarga de cada uno de los tres reportes PDF desde la interfaz |
+| [15](docs/evidencias/15_texto_ia_historial_consumos.png) · [16](docs/evidencias/16_texto_ia_borradores_pqrs.png) | **Texto generado por IA** (Gemini) dentro de los PDF, marcado como sugerido |
+| [17](docs/evidencias/17_pdf_factura.png) | PDF de factura |
+
+PDF generados por el sistema desplegado: [`docs/reporte_factura_ejemplo.pdf`](docs/reporte_factura_ejemplo.pdf), [`docs/reporte_consumos_ejemplo.pdf`](docs/reporte_consumos_ejemplo.pdf), [`docs/reporte_pqrs_ejemplo.pdf`](docs/reporte_pqrs_ejemplo.pdf).
 
 ## Riesgos y decisiones de diseño
 
