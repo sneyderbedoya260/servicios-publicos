@@ -118,10 +118,10 @@ insert into servicios_publicos.consumo (servicio_id, periodo, fecha_lectura, can
   (5, '2026-10', '2026-11-02', 120.0, 14.90, 120.40, 'Open-Meteo (Bogotá, 2026-10-01 a 2026-10-31)');
 
 -- Facturas calculadas con las mismas tarifas del servidor (Strategy)
-insert into servicios_publicos.factura (consumo_id, servicio_id, cliente_id, periodo, consumo, unidad, tarifa, cargo_fijo, valor_total, estado, fecha_vencimiento, fecha_pago) values
-  (1, 1, 1, '2026-08', 14.5, 'm³', 4200, 12500, 73400.00, 'pagada', '2026-09-16', '2026-09-10'),
-  (2, 1, 1, '2026-09', 16.0, 'm³', 4200, 12500, 79700.00, 'pagada', '2026-10-16', '2026-10-12'),
-  (5, 2, 1, '2026-10', 188.0, 'kWh', 850, 0, 162350.00, 'pendiente', '2026-11-16', null);
+insert into servicios_publicos.factura (consumo_id, servicio_id, cliente_id, periodo, consumo, unidad, tarifa, cargo_fijo, valor_total, estado, fecha_emision, fecha_vencimiento, fecha_pago) values
+  (1, 1, 1, '2026-08', 14.5, 'm³', 4200, 12500, 73400.00, 'pagada', '2026-09-01 08:00-05', '2026-09-16', '2026-09-10 10:30-05'),
+  (2, 1, 1, '2026-09', 16.0, 'm³', 4200, 12500, 79700.00, 'pagada', '2026-10-01 08:00-05', '2026-10-16', '2026-10-12 15:20-05'),
+  (5, 2, 1, '2026-10', 188.0, 'kWh', 850, 0, 162350.00, 'pendiente', '2026-11-01 08:00-05', '2026-11-16', null);
 
 insert into servicios_publicos.pqrs (cliente_id, tipo, asunto, descripcion, estado, respuesta, fecha_respuesta) values
   (1, 'Reclamo',    'Cobro alto de energía', 'La factura de energía de octubre llegó mucho más alta que los meses anteriores y en casa somos las mismas personas.', 'abierta', null, null),
