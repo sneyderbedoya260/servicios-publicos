@@ -1,0 +1,27 @@
+/* Estilos mínimos: lo importante es que se entienda y se pueda usar. */
+body { font-family: Arial, sans-serif; margin: 0; color: #222; background: #fafafa; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: #1f4e79; color: #fff; flex-wrap: wrap; gap: 8px; }
+nav { display: flex; gap: 6px; padding: 10px 20px; background: #e8eef4; flex-wrap: wrap; }
+main { padding: 16px 20px; max-width: 1100px; }
+.login { margin: 60px auto; text-align: center; max-width: 520px; }
+button { background: #1f4e79; color: #fff; border: 1px solid #1f4e79; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+button.secundario { background: #fff; color: #1f4e79; }
+button.peligro { background: #fff; color: #b00020; border-color: #b00020; }
+button.activa { background: #1f4e79; color: #fff; }
+button.enlace { background: none; border: none; color: inherit; text-decoration: underline; }
+.formulario { background: #fff; border: 1px solid #ddd; padding: 12px 16px; margin: 12px 0; border-radius: 4px; }
+.campo { display: block; margin: 8px 0; }
+.campo span { display: block; font-size: 14px; margin-bottom: 3px; }
+.campo input, .campo select, .campo textarea { padding: 6px; width: 100%; max-width: 420px; box-sizing: border-box; }
+.campo input[type='checkbox'] { width: auto; }
+.acciones { display: flex; gap: 8px; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; background: #fff; margin: 12px 0; font-size: 14px; }
+th, td { border: 1px solid #ddd; padding: 6px; text-align: left; vertical-align: top; }
+th { background: #eee; }
+.mensaje { padding: 10px; margin: 10px 0; border-radius: 4px; display: flex; justify-content: space-between; gap: 10px; }
+.mensaje.error { background: #fde8e8; color: #8a1010; border: 1px solid #f3b4b4; }
+.mensaje.exito { background: #e7f6e7; color: #1b5e20; border: 1px solid #b6deb6; }
+.mensaje.info { background: #e8f0fb; color: #1f4e79; border: 1px solid #b9cdea; }
+.caja { background: #fffbe6; border: 1px solid #f0dc82; padding: 10px; margin: 10px 0; }
+.vacio { color: #666; font-style: italic; }
