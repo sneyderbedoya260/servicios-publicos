@@ -77,6 +77,9 @@ export default function App() {
         <button type="button" onClick={irAGoogle} disabled={entrando}>
           {entrando ? 'Entrando...' : 'Iniciar sesión con Google'}
         </button>
+        <p>
+          <a href="/privacidad.html">Política de privacidad</a>
+        </p>
       </main>
     );
   }
