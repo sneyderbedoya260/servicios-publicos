@@ -44,6 +44,8 @@ Los tres servicios comparten el mismo `JWT_SECRET`: autenticación lo **firma** 
 
 Cada proyecto de Vercel está conectado al repositorio con **su propia rama como rama de producción** y un *Ignored Build Step* que solo construye esa rama. Las ramas no se fusionan entre sí ni en `main`. `GET /` en cada microservicio responde un JSON que confirma que está activo.
 
+> **Para revisar:** abrir https://servpub-frontend.vercel.app e iniciar sesión con **cualquier cuenta de Google** (la app de Google está publicada en producción). No hay roles: toda cuenta con sesión válida ve y gestiona todo.
+
 ## Decisión: cuentas y clientes
 
 Las **cuentas** (personas que inician sesión con Google, esquema `authentication`) son distintas de los **clientes** de la empresa (esquema `servicios_publicos`). Se decidió que **una cuenta (funcionario) gestiona varios clientes**: cada cliente guarda en `cuenta_id` la cuenta que lo registró (dato tomado del JWT, solo como auditoría y sin llave foránea, porque pertenece a otro microservicio). Como no hay roles, toda cuenta con sesión válida ve y gestiona todos los clientes.
@@ -187,7 +189,8 @@ Cada rama trae su `.env.example` sin valores secretos. Los valores reales están
 2. *Clientes* → **Crear cliente** → tipo **Aplicación web** → URI de redireccionamiento autorizados: `https://servpub-autenticacion.vercel.app/api/auth/google/callback` y `http://localhost:3001/api/auth/google/callback`.
 3. Copiar el ID de cliente y el secreto en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` (solo en el panel de Vercel / `.env`).
 4. Alcances: `openid email profile`.
-5. *Público* → **Usuarios de prueba**: mientras la app está en modo "Prueba", solo las cuentas agregadas allí pueden iniciar sesión (se agregó la cuenta del aprendiz y se debe agregar la cuenta de prueba del instructor).
+5. *Información de la marca*: página principal `https://servpub-frontend.vercel.app/`, política de privacidad `https://servpub-frontend.vercel.app/privacidad.html` y dominios autorizados `servpub-autenticacion.vercel.app` y `servpub-frontend.vercel.app`.
+6. *Público* → **Publicar app**: la app está **En producción**, así que **cualquier cuenta de Google puede iniciar sesión** (incluida la del instructor). Como solo pide alcances básicos (`openid email profile`), Google no exige verificación ni muestra la pantalla de "app no verificada".
 
 ## Instalación local
 
