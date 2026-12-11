@@ -179,8 +179,8 @@ Cada rama trae su `.env.example` sin valores secretos. Los valores reales están
 1. Google Cloud Console → proyecto **Servicios Publicos OAuth** → Google Auth Platform → *Información de la marca* (nombre de la app y correo de asistencia) → *Público*: **Externo**.
 2. *Clientes* → **Crear cliente** → tipo **Aplicación web** → URI de redireccionamiento autorizados: `https://servpub-autenticacion.vercel.app/api/auth/google/callback` y `http://localhost:3001/api/auth/google/callback`.
 3. Copiar el ID de cliente y el secreto en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` (solo en el panel de Vercel / `.env`).
-5. *Público* → **Usuarios de prueba**: mientras la app está en modo "Prueba", solo las cuentas agregadas allí pueden iniciar sesión (se agregó la cuenta del aprendiz y se debe agregar la cuenta de prueba del instructor).
 4. Alcances: `openid email profile`.
+5. *Público* → **Usuarios de prueba**: mientras la app está en modo "Prueba", solo las cuentas agregadas allí pueden iniciar sesión (se agregó la cuenta del aprendiz y se debe agregar la cuenta de prueba del instructor).
 
 ## Instalación local
 
