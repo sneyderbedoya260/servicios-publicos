@@ -1,5 +1,5 @@
 // Pantalla de consumos: registrar una lectura y ver el dato de clima que trajo la API externa.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Campo from '../components/Campo';
 import Tabla from '../components/Tabla';
 import SelectorCliente from '../components/SelectorCliente';
@@ -27,17 +27,32 @@ export default function Consumos({ avisar }) {
   const [form, setForm] = useState({ periodo: mesAnterior(), fechaLectura: hoy(), cantidad: '' });
   const [resultado, setResultado] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  // Selección actual: evita que una respuesta vieja (de otro cliente o servicio) pise la lista.
+  const actual = useRef({ clienteId: '', servicioId: '' });
+  actual.current = { clienteId, servicioId };
 
   useEffect(() => {
     setServicioId('');
     setServicios([]);
     setResultado(null);
-    if (clienteId) api.listarServiciosDeCliente(clienteId).then(setServicios).catch((e) => avisar('error', e.message));
+    if (clienteId) {
+      api
+        .listarServiciosDeCliente(clienteId)
+        .then((lista) => {
+          if (String(actual.current.clienteId) === String(clienteId)) setServicios(lista);
+        })
+        .catch((e) => avisar('error', e.message));
+    }
   }, [clienteId]);
 
   const cargar = (id = servicioId) => {
     if (!id) return setConsumos([]);
-    api.listarConsumos(id).then(setConsumos).catch((e) => avisar('error', e.message));
+    api
+      .listarConsumos(id)
+      .then((lista) => {
+        if (String(actual.current.servicioId) === String(id)) setConsumos(lista);
+      })
+      .catch((e) => avisar('error', e.message));
   };
   useEffect(() => cargar(servicioId), [servicioId]);
 
@@ -56,7 +71,7 @@ export default function Consumos({ avisar }) {
       });
       setResultado(creado);
       avisar('exito', 'Consumo registrado');
-      setForm({ ...form, cantidad: '' });
+      setForm((f) => ({ ...f, cantidad: '' }));
       cargar();
     } catch (err) {
       avisar('error', err.message);

@@ -1,6 +1,6 @@
 // Pantalla de facturas: generar una factura desde un consumo, marcarla como pagada y descargar su PDF.
 // El valor lo calcula el servidor; aquí solo se elige el consumo.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Campo from '../components/Campo';
 import Tabla from '../components/Tabla';
 import SelectorCliente from '../components/SelectorCliente';
@@ -15,6 +15,11 @@ export default function Facturas({ avisar }) {
   const [servicios, setServicios] = useState([]);
   const [consumosSinFactura, setConsumosSinFactura] = useState([]);
   const [consumoId, setConsumoId] = useState('');
+  const [cargando, setCargando] = useState(false);
+  const [generando, setGenerando] = useState(false);
+  // Cliente elegido ahora: si cambia mientras se carga, se descarta la respuesta vieja.
+  const clienteActual = useRef('');
+  clienteActual.current = clienteId;
 
   async function cargar(id = clienteId) {
     if (!id) {
@@ -22,8 +27,10 @@ export default function Facturas({ avisar }) {
       setConsumosSinFactura([]);
       return;
     }
+    setCargando(true);
     try {
       const [lista, servs] = await Promise.all([api.listarFacturas(id), api.listarServiciosDeCliente(id)]);
+      if (String(clienteActual.current) !== String(id)) return;
       setFacturas(lista);
       setServicios(servs);
       const facturados = new Set(lista.map((f) => f.consumoId));
@@ -32,10 +39,14 @@ export default function Facturas({ avisar }) {
         const consumos = await api.listarConsumos(s.id);
         consumos.filter((c) => !facturados.has(c.id)).forEach((c) => pendientes.push({ ...c, tipo: s.tipo, unidad: s.unidad }));
       }
+      if (String(clienteActual.current) !== String(id)) return;
       setConsumosSinFactura(pendientes);
-      setConsumoId('');
+      // Conserva la selección si ese consumo sigue pendiente (la lista se recarga en segundo plano).
+      setConsumoId((actual) => (pendientes.some((c) => String(c.id) === String(actual)) ? actual : ''));
     } catch (err) {
       avisar('error', err.message);
+    } finally {
+      setCargando(false);
     }
   }
   useEffect(() => {
@@ -44,12 +55,20 @@ export default function Facturas({ avisar }) {
 
   async function generar(e) {
     e.preventDefault();
+    if (!consumoId) {
+      avisar('error', 'Seleccione el consumo que desea facturar.');
+      return;
+    }
+    setGenerando(true);
     try {
-      const factura = await api.crearFactura(consumoId ? Number(consumoId) : '');
+      const factura = await api.crearFactura(Number(consumoId));
       avisar('exito', `Factura N.° ${factura.id} generada por ${pesos(factura.valorTotal)}`);
-      cargar();
+      setConsumoId('');
+      await cargar();
     } catch (err) {
       avisar('error', err.message);
+    } finally {
+      setGenerando(false);
     }
   }
 
@@ -89,12 +108,14 @@ export default function Facturas({ avisar }) {
               valor={consumoId}
               alCambiar={setConsumoId}
               opciones={[
-                { valor: '', texto: consumosSinFactura.length ? '-- Seleccione un consumo --' : 'No hay consumos pendientes de facturar' },
+                { valor: '', texto: cargando ? 'Cargando consumos...' : consumosSinFactura.length ? '-- Seleccione un consumo --' : 'No hay consumos pendientes de facturar' },
                 ...consumosSinFactura.map((c) => ({ valor: c.id, texto: `${c.tipo} - periodo ${c.periodo} - ${c.cantidad} ${c.unidad}` })),
               ]}
             />
             <div className="acciones">
-              <button type="submit">Generar factura (el valor lo calcula el servidor)</button>
+              <button type="submit" disabled={!consumoId || cargando || generando}>
+                {generando ? 'Generando...' : 'Generar factura (el valor lo calcula el servidor)'}
+              </button>
             </div>
           </form>
 
